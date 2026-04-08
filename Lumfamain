@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Lumfa</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --purple: #7C3AED;
+  --purple-light: #8B5CF6;
+  --purple-xlight: #EDE9FE;
+  --purple-pale: #F5F3FF;
+  --purple-mid: #6D28D9;
+  --bg: #F8F7FA;
+  --white: #FFFFFF;
+  --border: #E8E4F0;
+  --border-light: #F0EDF8;
+  --text: #1A1523;
+  --text-2: #4A4458;
+  --text-3: #7E7291;
+  --text-4: #B0A8C0;
+  --red: #EF4444;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: 'Noto Sans', sans-serif; font-size: 14px; line-height: 1.6;
+  min-height: 100vh; -webkit-font-smoothing: antialiased;
+}
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── HEADER ── */
+.top-header {
+position: sticky; top: 0; z-index: 100;
+background: rgba(255,255,255,0.96); backdrop-filter: blur(16px);
+border-bottom: 1px solid var(–border);
+}
+.top-header-inner {
+max-width: 680px; margin: 0 auto; padding: 0 16px;
+height: 54px; display: flex; align-items: center; gap: 10px;
+}
+.logo { display: flex; align-items: center; gap: 7px; cursor: pointer; text-decoration: none; }
+.logo-mark { width: 32px; height: 32px; background: var(–purple); border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+.logo-mark svg { width: 18px; height: 18px; fill: white; }
+.logo-text { font-family: ‘Nunito’, sans-serif; font-weight: 800; font-size: 20px; color: var(–purple); letter-spacing: -0.5px; }
+.header-spacer { flex: 1; }
+.icon-btn {
+width: 36px; height: 36px; border-radius: 50%; border: none;
+background: var(–purple-pale); color: var(–purple);
+cursor: pointer; display: flex; align-items: center; justify-content: center;
+transition: background 0.15s; flex-shrink: 0;
+}
+.icon-btn:hover { background: var(–purple-xlight); }
+.icon-btn svg { width: 18px; height: 18px; }
+.back-btn {
+width: 36px; height: 36px; border-radius: 50%; border: none;
+background: var(–purple-pale); color: var(–purple);
+cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.back-btn svg { width: 18px; height: 18px; }
+.page-title { font-family: ‘Nunito’, sans-serif; font-weight: 800; font-size: 16px; color: var(–text); }
+
+/* ── MAIN CATEGORY TABS ── */
+.cat-tabs {
+background: var(–white); border-bottom: 1px solid var(–border);
+position: sticky; top: 54px; z-index: 99;
+}
+.cat-tabs-inner { max-width: 680px; margin: 0 auto; padding: 0 16px; display: flex; }
+.cat-tab {
+padding: 11px 18px; font-size: 14px; font-weight: 700;
+color: var(–text-3); cursor: pointer;
+border-bottom: 2.5px solid transparent;
+transition: all 0.15s; white-space: nowrap;
+font-family: ‘Nunito’, sans-serif;
+}
+.cat-tab:hover { color: var(–purple); }
+.cat-tab.active { color: var(–purple); border-bottom-color: var(–purple); }
+
+/* ── SUBCATEGORY CHIPS ── */
+.subcat-bar {
+background: var(–white);
+border-bottom: 1px solid var(–border-light);
+position: sticky; top: 99px; z-index: 98;
+display: none;
+}
+.subcat-bar.visible { display: block; }
+.subcat-bar-inner {
+max-width: 680px; margin: 0 auto;
+padding: 8px 16px; display: flex; gap: 6px;
+overflow-x: auto; -webkit-overflow-scrolling: touch;
+scrollbar-width: none;
+}
+.subcat-bar-inner::-webkit-scrollbar { display: none; }
+.subcat-chip {
+padding: 5px 12px; border-radius: 20px;
+border: 1.5px solid var(–border);
+font-size: 12px; font-weight: 700;
+color: var(–text-3); cursor: pointer;
+font-family: ‘Nunito’, sans-serif;
+white-space: nowrap; transition: all 0.12s;
+background: white; flex-shrink: 0;
+}
+.subcat-chip:hover { border-color: var(–purple); color: var(–purple); }
+.subcat-chip.active { background: var(–purple); border-color: var(–purple); color: white; }
+
+/* ── HOT BANNER ── */
+.hot-banner {
+background: linear-gradient(135deg, var(–purple), var(–purple-light));
+padding: 11px 16px; display: flex; align-items: center; gap: 10px;
+max-width: 680px; margin: 0 auto;
+}
+.hot-banner-label {
+font-family: ‘Nunito’, sans-serif; font-weight: 800; font-size: 10px;
+color: rgba(255,255,255,0.9); text-transform: uppercase; letter-spacing: 0.1em;
+background: rgba(255,255,255,0.15); padding: 2px 8px; border-radius: 20px; flex-shrink: 0;
+}
+.hot-banner-text { font-size: 12.5px; font-weight: 600; color: white; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* ── FEED ── */
+.feed { max-width: 680px; margin: 0 auto; }
+
+/* ── POST CARD — compact DC Inside style ── */
+.post-card {
+background: var(–white); border-bottom: 1px solid var(–border-light);
+padding: 11px 16px; cursor: pointer;
+transition: background 0.1s; display: flex; align-items: flex-start; gap: 9px;
+}
+.post-card:hover { background: var(–purple-pale); }
+.post-card:first-child { border-top: 1px solid var(–border-light); }
+
+/* Type icon */
+.post-type-icon {
+flex-shrink: 0; margin-top: 1px;
+width: 18px; height: 18px;
+display: flex; align-items: center; justify-content: center;
+color: var(–text-4);
+}
+.post-type-icon svg { width: 15px; height: 15px; }
+.post-type-icon.img-post { color: var(–purple-light); }
+
+.post-body { flex: 1; min-width: 0; }
+
+.post-meta-row {
+display: flex; align-items: center; gap: 6px; margin-bottom: 3px; flex-wrap: wrap;
+}
+.post-subcat-label {
+font-size: 10px; font-weight: 700; color: var(–text-4);
+text-transform: uppercase; letter-spacing: 0.05em;
+}
+.post-cat-tag { font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 20px; }
+.cat-olahraga { background: #D1FAE5; color: #065F46; }
+.cat-politik   { background: #FEF3C7; color: #92400E; }
+.cat-gaya      { background: #FCE7F3; color: #9D174D; }
+
+.post-title {
+font-weight: 700; font-size: 14px; color: var(–text);
+line-height: 1.45; margin-bottom: 6px; font-family: ‘Nunito’, sans-serif;
+}
+
+/* Row with optional thumb on right */
+.post-content-row { display: flex; gap: 10px; align-items: flex-start; }
+.post-content-left { flex: 1; min-width: 0; }
+.post-thumb-sm {
+width: 60px; height: 60px; border-radius: 8px;
+object-fit: cover; flex-shrink: 0; display: block;
+border: 1px solid var(–border-light);
+}
+
+.post-stats-row {
+display: flex; align-items: center; gap: 12px; margin-top: 1px;
+}
+.post-stat {
+display: flex; align-items: center; gap: 3px;
+font-size: 11.5px; color: var(–text-4);
+}
+.post-stat svg { width: 12px; height: 12px; }
+.post-time-label { font-size: 11px; color: var(–text-4); margin-left: auto; }
+
+/* Like count on right edge */
+.post-card-right {
+flex-shrink: 0; display: flex; flex-direction: column;
+align-items: center; justify-content: center;
+min-width: 32px; padding-top: 2px;
+}
+.post-like-count {
+font-family: ‘Nunito’, sans-serif; font-weight: 800;
+font-size: 14px; color: var(–red); line-height: 1;
+}
+.post-like-count.zero { color: var(–text-4); font-weight: 600; }
+
+/* ── FAB ── */
+.fab {
+position: fixed; bottom: 24px; right: 50%; transform: translateX(50%);
+max-width: calc(680px - 32px); width: calc(100% - 32px);
+background: var(–purple); color: white; border: none;
+border-radius: 50px; padding: 14px 20px;
+font-size: 15px; font-weight: 800; font-family: ‘Nunito’, sans-serif;
+cursor: pointer; box-shadow: 0 4px 20px rgba(124,58,237,0.35);
+display: flex; align-items: center; justify-content: center; gap: 8px;
+transition: transform 0.15s, box-shadow 0.15s; z-index: 90;
+}
+.fab:hover { transform: translateX(50%) translateY(-2px); box-shadow: 0 6px 28px rgba(124,58,237,0.45); }
+.fab svg { width: 18px; height: 18px; }
+
+/* ── MODAL ── */
+.modal-overlay {
+position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+z-index: 200; display: none; align-items: flex-end; justify-content: center;
+}
+.modal-overlay.open { display: flex; animation: fadeIn 0.18s ease; }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes slideUp { from { transform:translateY(40px);opacity:0; } to { transform:translateY(0);opacity:1; } }
+.modal-sheet {
+background: var(–white); border-radius: 20px 20px 0 0;
+width: 100%; max-width: 680px; padding: 16px;
+max-height: 92vh; overflow-y: auto;
+animation: slideUp 0.25s cubic-bezier(0.22,1,0.36,1);
+}
+.modal-drag { width: 40px; height: 4px; background: var(–border); border-radius: 2px; margin: 0 auto 16px; }
+.modal-header {
+display: flex; align-items: center; justify-content: space-between;
+margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(–border-light);
+}
+.modal-title { font-family: ‘Nunito’, sans-serif; font-weight: 800; font-size: 17px; color: var(–text); }
+.modal-close {
+width: 32px; height: 32px; border-radius: 50%; border: none;
+background: var(–bg); color: var(–text-3); cursor: pointer;
+display: flex; align-items: center; justify-content: center;
+}
+.modal-close svg { width: 16px; height: 16px; }
+
+.write-title-input {
+width: 100%; border: none; outline: none;
+font-family: ‘Nunito’, sans-serif; font-weight: 700; font-size: 16px;
+color: var(–text); padding: 0; margin-bottom: 10px; resize: none; background: transparent; line-height: 1.4;
+}
+.write-title-input::placeholder { color: var(–text-4); font-weight: 600; }
+.write-body-input {
+width: 100%; border: none; outline: none;
+font-family: ‘Noto Sans’, sans-serif; font-size: 14px;
+color: var(–text-2); padding: 0; resize: none; min-height: 70px;
+background: transparent; line-height: 1.6; margin-bottom: 14px;
+}
+.write-body-input::placeholder { color: var(–text-4); }
+
+/* Image upload */
+.img-upload-area {
+border: 2px dashed var(–border); border-radius: 12px;
+padding: 18px; text-align: center; cursor: pointer;
+transition: all 0.15s; margin-bottom: 14px; position: relative;
+}
+.img-upload-area:hover { border-color: var(–purple); background: var(–purple-pale); }
+.img-upload-area input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.img-upload-icon { width: 34px; height: 34px; background: var(–purple-xlight); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 7px; color: var(–purple); }
+.img-upload-icon svg { width: 17px; height: 17px; }
+.img-upload-label { font-size: 13px; font-weight: 700; color: var(–purple); font-family: ‘Nunito’, sans-serif; }
+.img-upload-sub { font-size: 11px; color: var(–text-4); margin-top: 2px; }
+.img-preview-wrap { position: relative; margin-bottom: 14px; display: none; }
+.img-preview-wrap img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; display: block; }
+.img-preview-remove {
+position: absolute; top: 8px; right: 8px; width: 28px; height: 28px;
+border-radius: 50%; background: rgba(0,0,0,0.55); border: none;
+color: white; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.img-preview-remove svg { width: 14px; height: 14px; }
+
+/* Cat + subcat selectors in modal */
+.modal-section-label { font-size: 11.5px; color: var(–text-3); margin-bottom: 8px; font-weight: 700; letter-spacing: 0.02em; }
+.write-cat-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.write-cat-btn {
+padding: 7px 14px; border-radius: 20px; border: 1.5px solid var(–border);
+background: white; font-size: 12.5px; font-weight: 700;
+color: var(–text-3); cursor: pointer; font-family: ‘Nunito’, sans-serif; transition: all 0.12s;
+}
+.write-cat-btn:hover { border-color: var(–purple); color: var(–purple); }
+.write-cat-btn.selected { background: var(–purple); border-color: var(–purple); color: white; }
+.write-subcat-row { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+.write-subcat-btn {
+padding: 5px 12px; border-radius: 20px; border: 1.5px solid var(–border-light);
+background: var(–bg); font-size: 11.5px; font-weight: 600;
+color: var(–text-3); cursor: pointer; font-family: ‘Nunito’, sans-serif; transition: all 0.12s;
+}
+.write-subcat-btn:hover { border-color: var(–purple-light); color: var(–purple); }
+.write-subcat-btn.selected { background: var(–purple-xlight); border-color: var(–purple-light); color: var(–purple); }
+
+.write-footer {
+display: flex; align-items: center; justify-content: space-between;
+padding-top: 12px; border-top: 1px solid var(–border-light);
+}
+.write-anon-label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(–text-3); }
+.write-anon-label svg { width: 14px; height: 14px; color: var(–purple); }
+.btn-post {
+background: var(–purple); color: white; border: none; border-radius: 20px;
+padding: 9px 22px; font-family: ‘Nunito’, sans-serif;
+font-weight: 800; font-size: 14px; cursor: pointer; transition: background 0.15s;
+}
+.btn-post:hover { background: var(–purple-mid); }
+
+/* ── DETAIL ── */
+.detail-body { max-width: 680px; margin: 0 auto; background: var(–white); border-bottom: 8px solid var(–bg); }
+.detail-post { padding: 18px 16px 14px; }
+.detail-post-top { display: flex; align-items: center; gap: 7px; margin-bottom: 12px; flex-wrap: wrap; }
+.detail-time { font-size: 12px; color: var(–text-4); margin-left: auto; }
+.detail-subcat { font-size: 11px; font-weight: 700; color: var(–text-3); }
+.detail-title { font-family: ‘Nunito’, sans-serif; font-weight: 800; font-size: 20px; line-height: 1.35; color: var(–text); margin-bottom: 12px; }
+.detail-text { font-size: 15px; line-height: 1.75; color: var(–text-2); margin-bottom: 14px; }
+.detail-img { width: 100%; border-radius: 12px; object-fit: cover; max-height: 320px; display: block; margin-bottom: 16px; }
+.detail-actions {
+display: flex; align-items: center; gap: 20px;
+padding: 12px 0; border-top: 1px solid var(–border-light); border-bottom: 1px solid var(–border-light);
+}
+.action-btn {
+display: flex; align-items: center; gap: 5px;
+font-size: 12.5px; color: var(–text-3); cursor: pointer;
+padding: 4px 0; border: none; background: none;
+font-family: ‘Noto Sans’, sans-serif; transition: color 0.12s;
+}
+.action-btn:hover { color: var(–purple); }
+.action-btn svg { width: 16px; height: 16px; }
+.action-btn.liked { color: var(–red); }
+.action-btn.liked svg { fill: var(–red); }
+
+/* ── SEARCH ── */
+.search-bar-wrap {
+max-width: 680px; margin: 0 auto; padding: 12px 16px;
+background: var(–white); border-bottom: 1px solid var(–border);
+}
+.search-input-box {
+display: flex; align-items: center; gap: 10px;
+background: var(–bg); border: 1.5px solid var(–border);
+border-radius: 12px; padding: 9px 14px; transition: border-color 0.15s;
+}
+.search-input-box:focus-within { border-color: var(–purple); }
+.search-input-box svg { width: 16px; height: 16px; color: var(–text-4); flex-shrink: 0; }
+.search-input { flex: 1; border: none; outline: none; background: transparent; font-family: ‘Noto Sans’, sans-serif; font-size: 14px; color: var(–text); }
+.search-input::placeholder { color: var(–text-4); }
+.search-hint { font-size: 11px; font-weight: 700; color: var(–text-4); text-transform: uppercase; letter-spacing: 0.08em; font-family: ‘Nunito’, sans-serif; padding: 12px 16px 6px; max-width: 680px; margin: 0 auto; }
+
+/* ── COMMENTS ── */
+.comments-section { max-width: 680px; margin: 0 auto; background: var(–white); }
+.comments-header { padding: 14px 16px 0; font-family: ‘Nunito’, sans-serif; font-weight: 800; font-size: 15px; color: var(–text); display: flex; align-items: center; gap: 8px; }
+.comment-count-badge { background: var(–purple-xlight); color: var(–purple); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+.comment-item { padding: 13px 16px; display: flex; gap: 10px; border-bottom: 1px solid var(–border-light); }
+.comment-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(–purple-xlight); display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1.5px solid var(–border); color: var(–purple); }
+.comment-avatar svg { width: 15px; height: 15px; }
+.comment-body { flex: 1; }
+.comment-time { font-size: 11px; color: var(–text-4); }
+.comment-text { font-size: 13.5px; line-height: 1.6; color: var(–text-2); margin: 3px 0 7px; }
+.comment-actions { display: flex; gap: 14px; }
+.comment-action {
+display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(–text-4);
+cursor: pointer; border: none; background: none; font-family: ‘Noto Sans’, sans-serif; transition: color 0.12s; padding: 2px 0;
+}
+.comment-action:hover { color: var(–purple); }
+.comment-action svg { width: 13px; height: 13px; }
+.comment-action.liked { color: var(–red); }
+
+/* ── REPLY BAR ── */
+.reply-bar {
+position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+width: 100%; max-width: 680px; background: var(–white);
+border-top: 1px solid var(–border); padding: 10px 16px 20px; z-index: 100;
+}
+.reply-box { display: flex; align-items: center; gap: 10px; background: var(–bg); border: 1.5px solid var(–border); border-radius: 24px; padding: 8px 14px; transition: border-color 0.15s; }
+.reply-box:focus-within { border-color: var(–purple); }
+.reply-input { flex: 1; border: none; outline: none; background: transparent; font-family: ‘Noto Sans’, sans-serif; font-size: 14px; color: var(–text); }
+.reply-input::placeholder { color: var(–text-4); }
+.reply-send { width: 32px; height: 32px; border-radius: 50%; border: none; background: var(–purple); color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.12s; }
+.reply-send:hover { background: var(–purple-mid); }
+.reply-send svg { width: 15px; height: 15px; }
+
+/* ── EMPTY ── */
+.empty { text-align: center; padding: 60px 20px; color: var(–text-3); }
+.empty svg { width: 44px; height: 44px; margin-bottom: 12px; color: var(–purple-xlight); }
+.empty h3 { font-family:‘Nunito’,sans-serif; font-weight:800; font-size:16px; color:var(–text-2); margin-bottom:6px; }
+.empty p { font-size: 13px; }
+
+.feed-spacer { height: 90px; }
+.detail-spacer { height: 70px; }
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+.post-card { animation: fadeUp 0.24s ease both; }
+.post-card:nth-child(2) { animation-delay:.03s; }
+.post-card:nth-child(3) { animation-delay:.06s; }
+.post-card:nth-child(4) { animation-delay:.09s; }
+.post-card:nth-child(5) { animation-delay:.12s; }
+.post-card:nth-child(6) { animation-delay:.15s; }
+</style>
+
+</head>
+<body>
+
+<!-- ═══ FEED VIEW ═══ -->
+
+<div class="view active" id="view-feed">
+  <div class="top-header">
+    <div class="top-header-inner">
+      <a class="logo" onclick="showFeed()">
+        <div class="logo-mark">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15v-4H7l5-8v4h4l-5 8z"/></svg>
+        </div>
+        <span class="logo-text">lumfa</span>
+      </a>
+      <div class="header-spacer"></div>
+      <button class="icon-btn" onclick="showSearch()">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="cat-tabs">
+    <div class="cat-tabs-inner">
+      <div class="cat-tab active" onclick="filterCat('semua',this)">Semua</div>
+      <div class="cat-tab" onclick="filterCat('olahraga',this)">Olahraga</div>
+      <div class="cat-tab" onclick="filterCat('politik',this)">Politik</div>
+      <div class="cat-tab" onclick="filterCat('gaya',this)">Gaya Hidup</div>
+    </div>
+  </div>
+
+  <!-- Subcategory chips (shown when a cat is active) -->
+
+  <div class="subcat-bar" id="subcat-bar">
+    <div class="subcat-bar-inner" id="subcat-chips"></div>
+  </div>
+
+  <div class="hot-banner">
+    <span class="hot-banner-label">🔥 Trending</span>
+    <span class="hot-banner-text">STY perpanjang kontrak atau tidak? · Harga BBM naik · Apple Store Jakarta dibuka</span>
+  </div>
+
+  <div class="feed" id="feed-list"></div>
+  <div class="feed-spacer"></div>
+
+  <button class="fab" onclick="openWriteModal()">
+    <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    Tulis Post
+  </button>
+</div>
+
+<!-- ═══ SEARCH VIEW ═══ -->
+
+<div class="view" id="view-search">
+  <div class="top-header">
+    <div class="top-header-inner">
+      <button class="back-btn" onclick="showFeed()">
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </button>
+      <span class="page-title">Cari</span>
+    </div>
+  </div>
+  <div class="search-bar-wrap">
+    <div class="search-input-box">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="search-input" id="search-input" placeholder="Cari post..." oninput="doSearch(this.value)" />
+    </div>
+  </div>
+  <div id="search-results-wrap">
+    <div class="empty">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <h3>Cari sesuatu</h3>
+      <p>Ketik kata kunci untuk menemukan post</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DETAIL VIEW ═══ -->
+
+<div class="view" id="view-detail">
+  <div class="top-header">
+    <div class="top-header-inner">
+      <button class="back-btn" onclick="handleDetailBack()">
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </button>
+      <span class="page-title">Post</span>
+      <div class="header-spacer"></div>
+      <button class="icon-btn">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="detail-body" id="detail-post-content"></div>
+  <div class="comments-section">
+    <div class="comments-header">Komentar <span class="comment-count-badge" id="comment-count">0</span></div>
+    <div id="comments-list"></div>
+  </div>
+  <div class="detail-spacer"></div>
+  <div class="reply-bar">
+    <div class="reply-box">
+      <input class="reply-input" placeholder="Tulis komentar anonim..." id="reply-input" onkeydown="if(event.key==='Enter')submitComment()" />
+      <button class="reply-send" onclick="submitComment()">
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ WRITE MODAL ═══ -->
+
+<div class="modal-overlay" id="write-modal" onclick="handleModalClick(event)">
+  <div class="modal-sheet">
+    <div class="modal-drag"></div>
+    <div class="modal-header">
+      <span class="modal-title">✍️ Tulis Post Anonim</span>
+      <button class="modal-close" onclick="closeWriteModal()">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+```
+<textarea class="write-title-input" id="write-title" placeholder="Judul post kamu..." rows="2" oninput="autoResize(this)"></textarea>
+<textarea class="write-body-input" id="write-body" placeholder="Ceritakan lebih lanjut (opsional)..." rows="3" oninput="autoResize(this)"></textarea>
+
+<div class="img-preview-wrap" id="img-preview-wrap">
+  <img id="img-preview" src="" alt="" />
+  <button class="img-preview-remove" onclick="removeImage()">
+    <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+  </button>
+</div>
+<div class="img-upload-area" id="img-upload-area">
+  <input type="file" accept="image/*" id="img-file-input" onchange="handleImageUpload(event)" />
+  <div class="img-upload-icon">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+  </div>
+  <div class="img-upload-label">Tambah Foto</div>
+  <div class="img-upload-sub">JPG, PNG, GIF</div>
+</div>
+
+<div class="modal-section-label">Kategori</div>
+<div class="write-cat-row" id="modal-cat-row">
+  <button class="write-cat-btn" onclick="selectModalCat(this,'olahraga')">⚽ Olahraga</button>
+  <button class="write-cat-btn" onclick="selectModalCat(this,'politik')">🗳️ Politik</button>
+  <button class="write-cat-btn selected" onclick="selectModalCat(this,'gaya')">✨ Gaya Hidup</button>
+</div>
+
+<div class="modal-section-label">Sub-kategori</div>
+<div class="write-subcat-row" id="modal-subcat-row"></div>
+
+<div class="write-footer">
+  <div class="write-anon-label">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    100% Anonim
+  </div>
+  <button class="btn-post" onclick="submitPost()">Posting →</button>
+</div>
+```
+
+  </div>
+</div>
+
+<script>
+// ── ICONS ──
+const ICON_TEXT = `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`;
+const ICON_IMG  = `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`;
+const ANON_SVG  = `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>`;
+
+// ── SUBCATEGORIES ──
+const SUBCATS = {
+  olahraga: ['Semua','Sepak Bola Timnas','Sepak Bola Luar Negeri','Badminton','Basketball','Voli','E-Sports'],
+  politik:  ['Semua','Politik Dalam Negeri','Politik Luar Negeri'],
+  gaya:     ['Semua','Makanan','Travel','Musik','Film','Hobby'],
+};
+const CAT_LABELS = { olahraga:'Olahraga', politik:'Politik', gaya:'Gaya Hidup' };
+
+// ── POSTS DATA ──
+const posts = [
+  { id:1, cat:'olahraga', subcat:'Sepak Bola Timnas', time:'2 jam lalu', title:'Shin Tae-yong harusnya diperpanjang kontraknya atau nggak?', body:'Setelah liat performa timnas di Piala Asia U-23, gue jadi bingung sendiri. Di satu sisi progressnya keliatan banget, tapi di sisi lain masih banyak yang perlu diperbaiki.', image:null, likes:2400, commentCount:341 },
+  { id:2, cat:'politik', subcat:'Politik Dalam Negeri', time:'5 jam lalu', title:'Jujur aja, siapa di sini yang masih percaya janji kampanye?', body:'Tiap pemilu selalu ada janji besar-besaran. Gue penasaran pendapat kalian yang beneran jujur tanpa filter.', image:null, likes:1100, commentCount:204 },
+  { id:3, cat:'gaya', subcat:'Makanan', time:'8 jam lalu', title:'Tips nabung 5 juta dalam 3 bulan dengan gaji UMR Jakarta', body:'Banyak yang bilang mustahil, tapi gue buktiin sendiri. Kuncinya bukan soal nggak jajan, tapi soal ngatur prioritas.', image:null, likes:876, commentCount:127 },
+  { id:4, cat:'gaya', subcat:'Hobby', time:'10 jam lalu', title:'Anak muda Jakarta sekarang terlalu konsumtif atau emang wajar?', body:'Tiap weekend liat temen-temen habis jutaan buat nongkrong di tempat instagramable. Ini normal atau FOMO?', image:null, likes:654, commentCount:98 },
+  { id:5, cat:'olahraga', subcat:'Sepak Bola Timnas', time:'12 jam lalu', title:'Persib vs Persija — rivalitas paling toxic atau paling passionate?', body:'Setelah insiden kemarin, kita perlu ngomongin ini dengan kepala dingin.', image:null, likes:512, commentCount:73 },
+  { id:6, cat:'gaya', subcat:'Musik', time:'15 jam lalu', title:'Curhat: udah 2 tahun kerja tapi ngerasa nggak kemana-mana', body:'Semua orang di sekitar gue kayanya pada sukses. Gue masih di posisi yang sama.', image:null, likes:388, commentCount:156 },
+  { id:7, cat:'olahraga', subcat:'Badminton', time:'18 jam lalu', title:'Kevin/Marcus pensiun tahun ini — siapa penerus ganda putra terbaik kita?', body:'Generasi emas udah mau berakhir. Siap nggak nih regenerasinya?', image:null, likes:290, commentCount:44 },
+  { id:8, cat:'politik', subcat:'Politik Luar Negeri', time:'1 hari lalu', title:'Hubungan Indonesia-China di era sekarang, untung atau buntung?', body:'Investasi masuk banyak tapi tenaga kerja lokal sering tersingkirkan. Menurut kalian gimana?', image:null, likes:701, commentCount:88 },
+  { id:9, cat:'gaya', subcat:'Film', time:'1 hari lalu', title:'Film Indonesia terbaik 2024 versi kalian?', body:'Banyak yang bagus tahun ini. Gue sendiri suka Badarawuhi di Desa Penari karena atmosphere-nya dapet banget.', image:null, likes:234, commentCount:61 },
+  { id:10, cat:'olahraga', subcat:'E-Sports', time:'2 hari lalu', title:'EVOS turun drastis, ada apa dengan ekosistem MPL Indonesia?', body:'Dulu raja sekarang struggling. Regenerasi pemain jadi masalah besar.', image:null, likes:419, commentCount:92 },
+];
+
+const seedComments = {
+  1:[{id:1,time:'1 jam lalu',text:'Perpanjang dong, dia udah bangun pondasi yang kuat. Kalau ganti sekarang sayang banget.',likes:124},{id:2,time:'55 menit lalu',text:'Sepakat, tapi gue pengen liat formasi yang lebih variatif.',likes:89},{id:3,time:'40 menit lalu',text:'Ganti aja, udah waktunya pelatih lokal coba juga.',likes:67},{id:4,time:'20 menit lalu',text:'Yang paling penting infrastruktur sepakbolanya dulu yang dibenerin.',likes:203}],
+  2:[{id:1,time:'4 jam lalu',text:'Sudah tidak, tapi tetap harus milih yang paling kecil mudaratnya.',likes:234},{id:2,time:'3 jam lalu',text:'Masih ada kok, tinggal pilih yang track record-nya bisa diverifikasi.',likes:89}],
+  3:[{id:1,time:'7 jam lalu',text:'Wah share dong detailnya!',likes:45},{id:2,time:'6 jam lalu',text:'Metode envelope budgeting kah? Itu yang paling gampang.',likes:67}],
+  6:[{id:1,time:'14 jam lalu',text:'Pernah ngerasain banget. Jangan bandingin diri sendiri sama orang lain.',likes:156}],
+};
+
+let dynamicPosts = [...posts];
+let dynamicComments = {};
+posts.forEach(p => { dynamicComments[p.id] = [...(seedComments[p.id]||[])]; });
+
+let currentFilter = 'semua';
+let currentSubcat = 'Semua';
+let currentPostId = null;
+let previousView = 'feed';
+let likedPosts = new Set();
+let likedComments = new Set();
+let selectedCatModal = 'gaya';
+let selectedSubcatModal = 'Semua';
+let uploadedImageDataUrl = null;
+
+// ── HELPERS ──
+function catClass(cat) { return cat==='olahraga'?'cat-olahraga':cat==='politik'?'cat-politik':'cat-gaya'; }
+function fmtNum(n) { return n>=1000?(n/1000).toFixed(n%1000===0?0:1)+'k':n; }
+
+// ── VIEWS ──
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function showFeed() { showView('view-feed'); renderFeed(); }
+function showSearch() { previousView='feed'; showView('view-search'); setTimeout(()=>document.getElementById('search-input').focus(),100); }
+function showDetail(postId, fromSearch) {
+  previousView = fromSearch ? 'search' : 'feed';
+  currentPostId = postId;
+  renderDetail(postId);
+  showView('view-detail');
+}
+function handleDetailBack() {
+  if (previousView==='search') showView('view-search');
+  else showFeed();
+}
+
+// ── SUBCATEGORY BAR ──
+function renderSubcatBar() {
+  const bar = document.getElementById('subcat-bar');
+  const chips = document.getElementById('subcat-chips');
+  if (currentFilter === 'semua') {
+    bar.classList.remove('visible');
+    return;
+  }
+  bar.classList.add('visible');
+  const subs = SUBCATS[currentFilter] || [];
+  chips.innerHTML = subs.map(s => `
+    <button class="subcat-chip ${currentSubcat===s?'active':''}" onclick="filterSubcat('${s}',this)">${s}</button>
+  `).join('');
+}
+
+function filterSubcat(sub, el) {
+  currentSubcat = sub;
+  document.querySelectorAll('.subcat-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderFeed();
+}
+
+// ── FEED ──
+function renderFeed() {
+  renderSubcatBar();
+  const list = document.getElementById('feed-list');
+  let filtered = currentFilter==='semua' ? dynamicPosts : dynamicPosts.filter(p=>p.cat===currentFilter);
+  if (currentFilter !== 'semua' && currentSubcat !== 'Semua') {
+    filtered = filtered.filter(p=>p.subcat===currentSubcat);
+  }
+  if (!filtered.length) {
+    list.innerHTML=`<div class="empty"><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><h3>Belum ada post</h3><p>Jadilah yang pertama posting!</p></div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(p => {
+    const hasImg = !!p.image;
+    const liked = likedPosts.has(p.id);
+    const likeCount = p.likes + (liked?1:0);
+    return `
+    <div class="post-card" onclick="showDetail(${p.id},false)">
+      <div class="post-type-icon ${hasImg?'img-post':''}" title="${hasImg?'Post foto':'Post teks'}">
+        ${hasImg ? ICON_IMG : ICON_TEXT}
+      </div>
+      <div class="post-body">
+        <div class="post-meta-row">
+          <span class="post-cat-tag ${catClass(p.cat)}">${CAT_LABELS[p.cat]}</span>
+          <span class="post-subcat-label">· ${p.subcat}</span>
+          <span class="post-time-label">${p.time}</span>
+        </div>
+        <div class="post-content-row">
+          <div class="post-content-left">
+            <div class="post-title">${p.title}</div>
+            <div class="post-stats-row" onclick="event.stopPropagation()">
+              <button class="post-stat action-btn ${liked?'liked':''}" style="gap:3px" onclick="toggleLike(${p.id})">
+                <svg fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                ${fmtNum(likeCount)}
+              </button>
+              <button class="post-stat action-btn" style="gap:3px" onclick="showDetail(${p.id},false)">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                ${fmtNum(p.commentCount)}
+              </button>
+            </div>
+          </div>
+          ${hasImg ? `<img class="post-thumb-sm" src="${p.image}" alt="" onclick="event.stopPropagation();showDetail(${p.id},false)" />` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterCat(cat, el) {
+  currentFilter = cat;
+  currentSubcat = 'Semua';
+  document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderFeed();
+}
+
+function toggleLike(postId) {
+  if(likedPosts.has(postId)) likedPosts.delete(postId); else likedPosts.add(postId);
+  renderFeed();
+}
+
+// ── SEARCH ──
+function doSearch(q) {
+  const wrap = document.getElementById('search-results-wrap');
+  const query = q.trim().toLowerCase();
+  if (!query) {
+    wrap.innerHTML=`<div class="empty"><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><h3>Cari sesuatu</h3><p>Ketik kata kunci untuk menemukan post</p></div>`;
+    return;
+  }
+  const results = dynamicPosts.filter(p=>p.title.toLowerCase().includes(query)||p.body.toLowerCase().includes(query)||CAT_LABELS[p.cat].toLowerCase().includes(query)||p.subcat.toLowerCase().includes(query));
+  if (!results.length) {
+    wrap.innerHTML=`<div class="empty"><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><h3>Tidak ditemukan</h3><p>Coba kata kunci lain</p></div>`;
+    return;
+  }
+  wrap.innerHTML=`<div class="search-hint">${results.length} hasil untuk "${q}"</div><div class="feed">${results.map(p=>{
+    const hasImg=!!p.image;
+    return `<div class="post-card" onclick="showDetail(${p.id},true)">
+      <div class="post-type-icon ${hasImg?'img-post':''}">${hasImg?ICON_IMG:ICON_TEXT}</div>
+      <div class="post-body">
+        <div class="post-meta-row">
+          <span class="post-cat-tag ${catClass(p.cat)}">${CAT_LABELS[p.cat]}</span>
+          <span class="post-subcat-label">· ${p.subcat}</span>
+          <span class="post-time-label">${p.time}</span>
+        </div>
+        <div class="post-title">${p.title}</div>
+        <div class="post-stats-row">
+          <span class="post-stat"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>${fmtNum(p.likes)}</span>
+          <span class="post-stat"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>${fmtNum(p.commentCount)}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+// ── DETAIL ──
+function renderDetail(postId) {
+  const p = dynamicPosts.find(x=>x.id===postId);
+  if(!p) return;
+  const liked = likedPosts.has(p.id);
+  document.getElementById('detail-post-content').innerHTML=`
+    <div class="detail-post">
+      <div class="detail-post-top">
+        <span class="post-cat-tag ${catClass(p.cat)}">${CAT_LABELS[p.cat]}</span>
+        <span class="detail-subcat">· ${p.subcat}</span>
+        <span class="detail-time">${p.time}</span>
+      </div>
+      <div class="detail-title">${p.title}</div>
+      ${p.image?`<img class="detail-img" src="${p.image}" alt="" />`:''}
+      ${p.body?`<div class="detail-text">${p.body}</div>`:''}
+      <div class="detail-actions">
+        <button class="action-btn ${liked?'liked':''}" onclick="toggleLikeDetail(${p.id})">
+          <svg fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          ${fmtNum(p.likes+(liked?1:0))} Suka
+        </button>
+        <button class="action-btn">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          ${fmtNum(p.commentCount)} Komentar
+        </button>
+        <button class="action-btn">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+          Bagikan
+        </button>
+      </div>
+    </div>`;
+  renderComments(postId);
+}
+
+function toggleLikeDetail(postId) {
+  if(likedPosts.has(postId)) likedPosts.delete(postId); else likedPosts.add(postId);
+  renderDetail(postId);
+}
+
+function renderComments(postId) {
+  const comments = dynamicComments[postId]||[];
+  document.getElementById('comment-count').textContent=comments.length;
+  document.getElementById('comments-list').innerHTML=!comments.length
+    ?`<div class="empty" style="padding:40px 20px"><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><h3>Belum ada komentar</h3><p>Jadi yang pertama berkomentar!</p></div>`
+    :comments.map(c=>{
+      const key=postId+'-'+c.id, liked=likedComments.has(key);
+      return `<div class="comment-item">
+        <div class="comment-avatar">${ANON_SVG}</div>
+        <div class="comment-body">
+          <div class="comment-time">${c.time}</div>
+          <div class="comment-text">${c.text}</div>
+          <div class="comment-actions">
+            <button class="comment-action ${liked?'liked':''}" onclick="toggleCommentLike(${postId},${c.id})">
+              <svg fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              ${c.likes+(liked?1:0)}
+            </button>
+            <button class="comment-action"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Balas</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+}
+
+function toggleCommentLike(postId,commentId) {
+  const key=postId+'-'+commentId;
+  if(likedComments.has(key)) likedComments.delete(key); else likedComments.add(key);
+  renderComments(postId);
+}
+
+function submitComment() {
+  const input=document.getElementById('reply-input');
+  const text=input.value.trim(); if(!text) return;
+  if(!dynamicComments[currentPostId]) dynamicComments[currentPostId]=[];
+  dynamicComments[currentPostId].unshift({id:Date.now(),time:'Baru saja',text,likes:0});
+  const post=dynamicPosts.find(p=>p.id===currentPostId);
+  if(post) post.commentCount++;
+  input.value='';
+  renderDetail(currentPostId);
+}
+
+// ── WRITE MODAL ──
+function openWriteModal() { document.getElementById('write-modal').classList.add('open'); }
+function closeWriteModal() { document.getElementById('write-modal').classList.remove('open'); }
+function handleModalClick(e) { if(e.target===document.getElementById('write-modal')) closeWriteModal(); }
+
+function renderModalSubcats() {
+  const subs = SUBCATS[selectedCatModal] || [];
+  document.getElementById('modal-subcat-row').innerHTML = subs.filter(s=>s!=='Semua').map(s=>`
+    <button class="write-subcat-btn ${selectedSubcatModal===s?'selected':''}" onclick="selectModalSubcat(this,'${s}')">${s}</button>
+  `).join('');
+}
+
+function selectModalCat(btn, cat) {
+  selectedCatModal = cat;
+  selectedSubcatModal = SUBCATS[cat][1] || '';
+  document.querySelectorAll('.write-cat-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  renderModalSubcats();
+}
+
+function selectModalSubcat(btn, sub) {
+  selectedSubcatModal = sub;
+  document.querySelectorAll('.write-subcat-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function autoResize(el) { el.style.height='auto'; el.style.height=el.scrollHeight+'px'; }
+
+function handleImageUpload(e) {
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    uploadedImageDataUrl=ev.target.result;
+    document.getElementById('img-preview').src=uploadedImageDataUrl;
+    document.getElementById('img-preview-wrap').style.display='block';
+    document.getElementById('img-upload-area').style.display='none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeImage() {
+  uploadedImageDataUrl=null;
+  document.getElementById('img-preview').src='';
+  document.getElementById('img-preview-wrap').style.display='none';
+  document.getElementById('img-upload-area').style.display='block';
+  document.getElementById('img-file-input').value='';
+}
+
+function submitPost() {
+  const title=document.getElementById('write-title').value.trim();
+  const body=document.getElementById('write-body').value.trim();
+  if(!title){alert('Tulis judul dulu ya!');return;}
+  const newPost={
+    id:Date.now(), cat:selectedCatModal,
+    subcat: selectedSubcatModal || SUBCATS[selectedCatModal][1] || '',
+    time:'Baru saja', title, body,
+    image:uploadedImageDataUrl, likes:0, commentCount:0
+  };
+  dynamicPosts.unshift(newPost);
+  dynamicComments[newPost.id]=[];
+  document.getElementById('write-title').value='';
+  document.getElementById('write-body').value='';
+  removeImage();
+  closeWriteModal();
+  currentFilter='semua'; currentSubcat='Semua';
+  document.querySelectorAll('.cat-tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+  renderFeed();
+}
+
+// ── INIT ──
+renderModalSubcats();
+renderFeed();
+</script>
+
+</body>
+</html>
